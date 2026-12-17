@@ -1,0 +1,75 @@
+<header>
+  <h1>Lip Sync Chat</h1>
+  <span class="sub">Ask anything — your avatar answers out loud, powered by Claude</span>
+</header>
+
+<main>
+  <section class="avatar-panel">
+    <app-avatar />
+
+    <div class="settings">
+      <label>
+        Voice
+        <select [ngModel]="speech.voiceName()" (ngModelChange)="speech.voiceName.set($event)">
+          @for (v of speech.voices(); track v.name) {
+            <option [value]="v.name">{{ v.name }} ({{ v.lang }})</option>
+          }
+        </select>
+      </label>
+      <label>
+        Speed {{ speech.rate().toFixed(1) }}x
+        <input type="range" min="0.6" max="1.6" step="0.1"
+               [ngModel]="speech.rate()" (ngModelChange)="speech.rate.set(+$event)" />
+      </label>
+      <label class="check">
+        <input type="checkbox" [ngModel]="speech.muted()" (ngModelChange)="speech.muted.set($event)" />
+        Mute voice (mouth still moves)
+      </label>
+    </div>
+  </section>
+
+  <section class="chat-panel">
+    <div class="log" #log>
+      @if (messages().length === 0) {
+        <div class="empty">
+          <p>Upload a photo or use the default avatar, then ask a question.</p>
+          <p class="muted">Tip: after uploading, click the center of the mouth to line up the lip sync.</p>
+        </div>
+      }
+      @for (m of messages(); track $index) {
+        <div class="msg" [class.user]="m.role === 'user'" [class.assistant]="m.role === 'assistant'">
+          @if (m.role === 'assistant' && !m.content && busy()) {
+            <span class="typing"><i></i><i></i><i></i></span>
+          } @else {
+            {{ m.content }}
+          }
+          @if (m.role === 'assistant' && m.content && !busy()) {
+            <button class="replay" title="Say it again" (click)="replay(m.content)">🔊</button>
+          }
+        </div>
+      }
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
+      }
+    </div>
+
+    <form class="composer" (submit)="$event.preventDefault(); send()">
+      <textarea rows="2" placeholder="Ask a question…" name="draft"
+                [ngModel]="draft()" (ngModelChange)="draft.set($event)"
+                (keydown)="onKey($event)" [disabled]="busy()"></textarea>
+      <div class="actions">
+        @if (canListen) {
+          <button type="button" class="btn" [class.live]="listening()" (click)="toggleMic()"
+                  [title]="listening() ? 'Stop listening' : 'Speak your question'">
+            {{ listening() ? '● Listening' : '🎤' }}
+          </button>
+        }
+        @if (busy() || speech.speaking()) {
+          <button type="button" class="btn" (click)="stopAll()">Stop</button>
+        }
+        <button type="submit" class="btn primary" [disabled]="busy() || !draft().trim()">Send</button>
+        <button type="button" class="btn ghost" (click)="clear()">Clear</button>
+      </div>
+    </form>
+  </section>
+</main>
