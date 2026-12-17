@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+aa.py
+Untitled-1.ipynb
