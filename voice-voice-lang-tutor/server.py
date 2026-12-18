@@ -17,7 +17,6 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-
 # Read settings from .env next to this file, whatever the working directory.
 # Values in .env override variables already set in the environment; a host
 # with no .env (e.g. a deployment) uses its environment variables as-is.
@@ -47,7 +46,10 @@ class ChatRequest(BaseModel):
 
 
 def build_system_prompt(req: ChatRequest) -> str:
-    topic = req.topic.strip() or "everyday conversation; pick something friendly and practical"
+    topic = (
+        req.topic.strip()
+        or "everyday conversation; pick something friendly and practical"
+    )
     beginner_note = (
         f"Because the learner is a beginner, after your reply add a [tip] line with the "
         f"{req.native_language} translation of what you said. Use very simple words and short sentences."
@@ -84,7 +86,9 @@ async def chat(req: ChatRequest, x_app_passcode: str | None = Header(default=Non
     if not history:
         history = [{"role": "user", "content": "(start)"}]
     if history[-1]["role"] != "user":
-        raise HTTPException(status_code=400, detail="The last turn must be from the user")
+        raise HTTPException(
+            status_code=400, detail="The last turn must be from the user"
+        )
 
     async def generate():
         try:

@@ -1,4 +1,5 @@
 """Generate the PWA / iPhone home-screen icons (no image libraries needed)."""
+
 import struct
 import sys
 import zlib
@@ -14,7 +15,7 @@ def inside_mic(x: float, y: float) -> bool:
     if 0.40 <= x <= 0.60 and 0.20 <= y <= 0.55:
         return True
     for cy in (0.20, 0.55):
-        if (x - 0.5) ** 2 + (y - cy) ** 2 <= 0.10 ** 2:
+        if (x - 0.5) ** 2 + (y - cy) ** 2 <= 0.10**2:
             return True
     # U-shaped holder
     r = ((x - 0.5) ** 2 + (y - 0.50) ** 2) ** 0.5
@@ -33,19 +34,32 @@ def make_png(size: int) -> bytes:
     for py in range(size):
         row = bytearray([0])
         for px in range(size):
-            hit = sum(
-                inside_mic((px + dx) / size, (py + dy) / size)
-                for dx in (0.25, 0.75) for dy in (0.25, 0.75)
-            ) / 4
+            hit = (
+                sum(
+                    inside_mic((px + dx) / size, (py + dy) / size)
+                    for dx in (0.25, 0.75)
+                    for dy in (0.25, 0.75)
+                )
+                / 4
+            )
             row += bytes(round(b + (f - b) * hit) for b, f in zip(BG, FG))
         rows.append(bytes(row))
 
     def chunk(kind: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+        )
 
     ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
-            + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(b"".join(rows), 9))
+        + chunk(b"IEND", b"")
+    )
 
 
 if __name__ == "__main__":

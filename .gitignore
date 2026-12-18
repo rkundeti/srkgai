@@ -1,0 +1,14 @@
+# Python virtual environment
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Training datasets
+classify_image_pytorch/data/
+classify_image_pytorch/exported_images/
+
+# Secrets
+.env
+
+# Node.js
+node_modules/
