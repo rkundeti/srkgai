@@ -60,8 +60,7 @@ categories = """<category>
 
 def simple_classify(context: dict):
     X = context["vars"]["text"]
-    prompt = (
-        textwrap.dedent("""
+    prompt = textwrap.dedent("""
     You will classify a customer support ticket into one of the following categories:
     <categories>
         {{categories}}
@@ -73,10 +72,7 @@ def simple_classify(context: dict):
     </ticket>
 
     Respond with just the label of the category between category tags.
-    """)
-        .replace("{{categories}}", categories)
-        .replace("{{ticket}}", X)
-    )
+    """).replace("{{categories}}", categories).replace("{{ticket}}", X)
     return prompt
 
 

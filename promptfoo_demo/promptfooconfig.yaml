@@ -1,0 +1,38 @@
+description: Insurance intent classification
+
+prompts:
+  - |
+    Classify the following customer message into one category:
+    CLAIM, BILLING, POLICY, OTHER.
+
+    Return only the category.
+
+    Message: {{message}}
+
+providers:
+  - anthropic:messages:claude-haiku-4-5-20251001
+
+tests:
+  - vars:
+      message: "I want to file an accident claim"
+    assert:
+      - type: equals
+        value: CLAIM
+
+  - vars:
+      message: "Why did my premium increase?"
+    assert:
+      - type: equals
+        value: BILLING
+
+  - vars:
+      message: "How do I renew my insurance policy?"
+    assert:
+      - type: equals
+        value: POLICY
+
+  - vars:
+      message: "What are your business hours?"
+    assert:
+      - type: equals
+        value: OTHER
